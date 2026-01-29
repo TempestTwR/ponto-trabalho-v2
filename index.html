@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ponto Pro - Multilíngue</title>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial;background:#e8f0fe;color:#111;}
+.app{max-width:480px;margin:auto;padding:20px;}
+.card{background:#fff;border-radius:25px;padding:20px;margin-bottom:16px;box-shadow:0 8px 25px rgba(0,0,0,0.1);transition: transform 0.2s;}
+.card:hover{transform: translateY(-3px);}
+h2,h3{text-align:center;margin-top:0;color:#0056b3;}
+label{font-weight:600;margin-top:10px;display:block;}
+input,select{width:100%;padding:14px;margin-top:6px;font-size:16px;border-radius:15px;border:1px solid #cdd4e0;box-sizing:border-box;}
+button{background: linear-gradient(135deg,#4facfe,#00f2fe);color:white;border:none;font-weight:600;margin-top:14px;padding:14px;border-radius:18px;font-size:16px;cursor:pointer;transition:0.2s;}
+button:hover{opacity:0.9;}
+button.delete{background: #ff4b5c;margin-top:6px;}
+button.small{width:48%;margin-top:8px;}
+.flex{display:flex;justify-content:space-between;}
+.flex button{width:48%;}
+.registro{background:#f0f4ff;border-radius:18px;padding:12px;margin-bottom:10px;box-shadow: 0 3px 10px rgba(0,0,0,0.05);}
+.total{font-size:18px;font-weight:bold;text-align:center;background: #d0f0c0;padding:12px;border-radius:18px;box-shadow:0 4px 12px rgba(0,0,0,0.08);margin-top:10px;}
+#langSelector{margin-bottom:16px;padding:10px;font-size:16px;border-radius:15px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<select id="langSelector" onchange="mudarIdioma(this.value)">
+    <option value="pt">Português</option>
+    <option value="es">Español</option>
+    <option value="en">English</option>
+</select>
+
+<div class="card" id="loginCard">
+<h2 id="loginTitle">🔒 Login</h2>
+<label id="labelUser">Usuário</label>
+<input type="text" id="usuarioLogin" placeholder="Digite seu nome">
+<label id="labelPass">Senha/PIN</label>
+<input type="password" id="senhaLogin" placeholder="Digite sua senha">
+<button id="btnEntrar" onclick="entrar()">Entrar</button>
+<h3>OU</h3>
+<button id="btnNovoUsuario" onclick="novoUsuario()">➕ Criar novo usuário</button>
+</div>
+
+<div id="mainApp" style="display:none">
+
+<div class="card">
+<h2 id="pontoTitle">🕒 Ponto Pro</h2>
+<label id="labelData">📅 Data</label>
+<input type="date" id="data" value="">
+<div class="flex">
+<button id="btnEntradaRapida" onclick="marcarEntrada()">⏰ ENTRADA RÁPIDA</button>
+<button id="btnSaidaRapida" onclick="marcarSaida()">⏰ SAÍDA RÁPIDA</button>
+</div>
+<label id="labelEntrada">⏰ Entrada (manual)</label>
+<input type="time" id="entrada">
+<label id="labelSaida">⏰ Saída (manual)</label>
+<input type="time" id="saida">
+<label id="labelValor">💰 Valor por hora (R$)</label>
+<input type="number" id="valorHora" step="0.01">
+<button id="btnSalvar" onclick="salvar()">💾 Salvar Registro</button>
+</div>
+
+<div class="card">
+<h3 id="registrosTitle">📋 Registros</h3>
+<div class="flex">
+<button class="small" onclick="mudarSemana(-1)" id="btnSemanaAnt">⬅ Semana Anterior</button>
+<button class="small" onclick="mudarSemana(1)" id="btnSemanaProx">Próxima Semana ➡</button>
+</div>
+<div id="lista"></div>
+</div>
+
+<div class="card total" id="total"></div>
+<button onclick="logout()" id="btnSair" style="background:#555;">Sair</button>
+</div>
+
+</div>
+
+<script>
+// Idiomas
+const textos = {
+    pt:{
+        loginTitle:"🔒 Login",
+        labelUser:"Usuário",
+        labelPass:"Senha/PIN",
+        btnEntrar:"Entrar",
+        btnNovoUsuario:"➕ Criar novo usuário",
+        pontoTitle:"🕒 Ponto Pro",
+        labelData:"📅 Data",
+        btnEntradaRapida:"⏰ ENTRADA RÁPIDA",
+        btnSaidaRapida:"⏰ SAÍDA RÁPIDA",
+        labelEntrada:"⏰ Entrada (manual)",
+        labelSaida:"⏰ Saída (manual)",
+        labelValor:"💰 Valor por hora (R$)",
+        btnSalvar:"💾 Salvar Registro",
+        registrosTitle:"📋 Registros",
+        btnSemanaAnt:"⬅ Semana Anterior",
+        btnSemanaProx:"Próxima Semana ➡",
+        alertCampos:"Preencha todos os campos",
+        alertSaida:"Saída maior que entrada",
+        alertUsuarioCriado:"Usuário criado! Agora faça login.",
+        btnSair:"Sair"
+    },
+    es:{
+        loginTitle:"🔒 Iniciar sesión",
+        labelUser:"Usuario",
+        labelPass:"Contraseña/PIN",
+        btnEntrar:"Entrar",
+        btnNovoUsuario:"➕ Crear nuevo usuario",
+        pontoTitle:"🕒 Punto Pro",
+        labelData:"📅 Fecha",
+        btnEntradaRapida:"⏰ ENTRADA RÁPIDA",
+        btnSaidaRapida:"⏰ SALIDA RÁPIDA",
+        labelEntrada:"⏰ Entrada (manual)",
+        labelSaida:"⏰ Salida (manual)",
+        labelValor:"💰 Valor por hora (R$)",
+        btnSalvar:"💾 Guardar Registro",
+        registrosTitle:"📋 Registros",
+        btnSemanaAnt:"⬅ Semana Anterior",
+        btnSemanaProx:"Próxima Semana ➡",
+        alertCampos:"Complete todos los campos",
+        alertSaida:"Salida mayor que entrada",
+        alertUsuarioCriado:"¡Usuario creado! Ahora inicie sesión.",
+        btnSair:"Salir"
+    },
+    en:{
+        loginTitle:"🔒 Login",
+        labelUser:"User",
+        labelPass:"Password/PIN",
+        btnEntrar:"Login",
+        btnNovoUsuario:"➕ Create new user",
+        pontoTitle:"🕒 Time Tracker",
+        labelData:"📅 Date",
+        btnEntradaRapida:"⏰ QUICK IN",
+        btnSaidaRapida:"⏰ QUICK OUT",
+        labelEntrada:"⏰ Entry (manual)",
+        labelSaida:"⏰ Exit (manual)",
+        labelValor:"💰 Hourly Rate (R$)",
+        btnSalvar:"💾 Save Record",
+        registrosTitle:"📋 Records",
+        btnSemanaAnt:"⬅ Previous Week",
+        btnSemanaProx:"Next Week ➡",
+        alertCampos:"Fill all fields",
+        alertSaida:"Exit must be after entry",
+        alertUsuarioCriado:"User created! Now login.",
+        btnSair:"Logout"
+    }
+};
+
+let idiomaAtual = "pt";
+
+// Função para trocar idioma
+function mudarIdioma(lang){
+    idiomaAtual = lang;
+    document.getElementById("loginTitle").innerText = textos[lang].loginTitle;
+    document.getElementById("labelUser").innerText = textos[lang].labelUser;
+    document.getElementById("labelPass").innerText = textos[lang].labelPass;
+    document.getElementById("btnEntrar").innerText = textos[lang].btnEntrar;
+    document.getElementById("btnNovoUsuario").innerText = textos[lang].btnNovoUsuario;
+    document.getElementById("pontoTitle").innerText = textos[lang].pontoTitle;
+    document.getElementById("labelData").innerText = textos[lang].labelData;
+    document.getElementById("btnEntradaRapida").innerText = textos[lang].btnEntradaRapida;
+    document.getElementById("btnSaidaRapida").innerText = textos[lang].btnSaidaRapida;
+    document.getElementById("labelEntrada").innerText = textos[lang].labelEntrada;
+    document.getElementById("labelSaida").innerText = textos[lang].labelSaida;
+    document.getElementById("labelValor").innerText = textos[lang].labelValor;
+    document.getElementById("btnSalvar").innerText = textos[lang].btnSalvar;
+    document.getElementById("registrosTitle").innerText = textos[lang].registrosTitle;
+    document.getElementById("btnSemanaAnt").innerText = textos[lang].btnSemanaAnt;
+    document.getElementById("btnSemanaProx").innerText = textos[lang].btnSemanaProx;
+    document.getElementById("btnSair").innerText = textos[lang].btnSair;
+}
+
+// Restante do código (login, multiusuário, registros, semanas)
+let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [{nome:"Admin",senha:"1234",valorHora:20}];
+let usuarioAtual = null;
+let registros = JSON.parse(localStorage.getItem("registros")) || [];
+let semanaOffset = 0;
+
+function entrar(){
+    const nome=document.getElementById("usuarioLogin").value;
+    const senha=document.getElementById("senhaLogin").value;
+    const user=usuarios.find(u=>u.nome===nome && u.senha===senha);
+    if(user){
+        usuarioAtual=user.nome;
+        document.getElementById("loginCard").style.display="none";
+        document.getElementById("mainApp").style.display="block";
+        document.getElementById("valorHora").value=user.valorHora;
+        mostrar();
+    } else alert(textos[idiomaAtual].alertCampos);
+}
+
+function novoUsuario(){
+    const nome=prompt(textos[idiomaAtual].labelUser + ":");
+    if(!nome)return;
+    const senha=prompt(textos[idiomaAtual].labelPass + ":");
+    if(!senha)return;
+    const valorHora=parseFloat(prompt(textos[idiomaAtual].labelValor + ":"));
+    if(!valorHora){alert("Valor inválido");return;}
+    usuarios.push({nome,senha,valorHora});
+    localStorage.setItem("usuarios",JSON.stringify(usuarios));
+    alert(textos[idiomaAtual].alertUsuarioCriado);
+}
+
+function logout(){
+    usuarioAtual=null;
+    document.getElementById("loginCard").style.display="block";
+    document.getElementById("mainApp").style.display="none";
+}
+
+function marcarEntrada(){document.getElementById("entrada").value=new Date().toTimeString().slice(0,5);}
+function marcarSaida(){document.getElementById("saida").value=new Date().toTimeString().slice(0,5);}
+
+function salvar(){
+    const data=document.getElementById("data").value;
+    const entrada=document.getElementById("entrada").value;
+    const saida=document.getElementById("saida").value;
+    const valorHora=parseFloat(document.getElementById("valorHora").value);
+    if(!data||!entrada||!saida||!valorHora){alert(textos[idiomaAtual].alertCampos);return;}
+    const inicio=new Date(`${data}T${entrada}`);
+    const fim=new Date(`${data}T${saida}`);
+    if(fim<=inicio){alert(textos[idiomaAtual].alertSaida);return;}
+    const horas=(fim-inicio)/36e5;
+    const ganho=horas*valorHora;
+    registros.push({usuario:usuarioAtual,data,entrada,saida,horas,ganho});
+    localStorage.setItem("registros",JSON.stringify(registros));
+    mostrar();
+}
+
+function getSemanaAtual(offset){
+    const hoje=new Date();
+    hoje.setDate(hoje.getDate()+offset*7);
+    const primeiroDia=new Date(hoje);
+    primeiroDia.setDate(primeiroDia.getDate() - primeiroDia.getDay());
+    primeiroDia.setHours(0,0,0,0);
+    const ultimoDia=new Date(primeiroDia);
+    ultimoDia.setDate(ultimoDia.getDate()+6);
+    ultimoDia.setHours(23,59,59,999);
+    return {primeiroDia,ultimoDia};
+}
+
+function mostrar(){
+    const lista=document.getElementById("lista");
+    const totalDiv=document.getElementById("total");
+    lista.innerHTML="";
+    let totalHoras=0,totalGanho=0;
+    const {primeiroDia,ultimoDia}=getSemanaAtual(semanaOffset);
+    registros.filter(r=>r.usuario===usuarioAtual).forEach((r,i)=>{
+        const d=new Date(r.data);
+        if(d>=primeiroDia && d<=ultimoDia){
+            totalHoras+=r.horas;
+            totalGanho+=r.ganho;
+            lista.innerHTML+=`<div class="registro">📅 ${r.data}<br>⏰ ${r.entrada} - ${r.saida}<br>⏱ ${r.horas.toFixed(2)}h | 💰 R$ ${r.ganho.toFixed(2)}<button class="delete" onclick="apagar(${i})">Apagar</button></div>`;
+        }
+    });
+    totalDiv.innerHTML=`Total de horas: ${totalHoras.toFixed(2)}h<br>Total a receber: R$ ${totalGanho.toFixed(2)}`;
+}
+
+function apagar(i){
+    if(confirm("Apagar este registro?")){
+        registros.splice(i,1);
+        localStorage.setItem("registros",JSON.stringify(registros));
+        mostrar();
+    }
+}
+
+function mudarSemana(v){semanaOffset+=v;mostrar();}
+document.getElementById("data").valueAsDate=new Date();
+</script>
+</body>
+</html>
